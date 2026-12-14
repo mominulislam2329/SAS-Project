@@ -1,0 +1,20 @@
+                                                Dummy Variable Creation            17:16 Monday, December 14, 2026     1
+
+                                                   The FREQ Procedure
+
+promclass    promclass Gold    promclass Platinum    promclass Silver    Frequency    Percent    Cumulative
+                                                                                                  Frequency
+-----------------------------------------------------------------------------------------------------------
+Gold         1                 0                     0                          28     31.11            28
+Platinum     0                 1                     0                          17     18.89            45
+Silver       0                 0                     1                          22     24.44            67
+Tin          0                 0                     0                          23     25.56            90
+
+promclass    promclass Gold    promclass Platinum    promclass Silver        Cumulative
+                                                                                Percent
+---------------------------------------------------------------------------------------
+Gold         1                 0                     0                          31.11
+Platinum     0                 1                     0                          50.00
+Silver       0                 0                     1                          74.44
+Tin          0                 0                     0                         100.00
+

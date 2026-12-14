@@ -1,0 +1,103 @@
+1          /* cap input rows for the captured run */
+2          options obs=100;
+NOTE: Option OBS changed to 100.
+3          /* the author's Windows libname, pointed at the run folder */
+4          libname PRJT '.';
+NOTE: Libref PRJT was successfully assigned as follows:
+      Engine:        PARQUET
+      Physical Name: /tmp/work/r_6b1a10f27ad3414592c4e2dc57aced79
+5
+6          /* Stand-in for organics.csv (not in the repo): 90 mock rows with the project's variable names */
+7          data PRJT.ORGANICC;
+8            input ID DemAffl DemAge DemClusterGroup $ DemGender $ DemReg $ DemTVReg $ PromClass $ PromSpend PromTime TargetBuy;
+9            DemCluster = 10; TargetAmt = TargetBuy*2;
+10           datalines;
+101        ;
+102        run;
+
+NOTE: The data set PRJT.ORGANICC has 90 observations and 13 variables.
+NOTE: DATA statement used (Total process time):
+      real time           0.00 seconds
+      cpu time            0.00 seconds
+      
+
+103
+104        DATA PRJT.ORGANICS2;
+105        SET PRJT.ORGANICC;
+106        DROP DEMCLUSTER TARGETAMT;
+107        RUN;
+
+NOTE: There were 90 observations read from the data set PRJT.ORGANICC.
+NOTE: The data set PRJT.ORGANICS2 has 90 observations and 11 variables.
+NOTE: DATA statement used (Total process time):
+      real time           0.01 seconds
+      cpu time            0.01 seconds
+      
+
+108
+109        proc stdize data= PRJT.ORGANICS2 out= PRJT.IMPUTED method= median reponly;
+110        var DemAffl DemAge PromTime ;
+111        run;
+NOTE: The data set PRJT.IMPUTED has 90 observations and 11 variables.
+NOTE: PROCEDURE STDIZE used (Total process time):
+      real time           0.00 seconds
+      cpu time            0.00 seconds
+      
+
+112
+113        TITLE 'Step 5: Random Training and Validation Data Set';
+114
+115        data PRJT.SORTED;
+116        set PRJT.IMPUTED;
+117        n=ranuni(20041206);
+118
+119        proc sort data=PRJT.SORTED; by n;
+
+NOTE: There were 90 observations read from the data set PRJT.IMPUTED.
+NOTE: The data set PRJT.SORTED has 90 observations and 12 variables.
+NOTE: DATA statement used (Total process time):
+      real time           0.00 seconds
+      cpu time            0.00 seconds
+      
+
+120
+121        data PRJT.TRAINING PRJT.VALIDATION; /*Training and Validation Data*/
+NOTE: There were 90 observations read from the data set PRJT.SORTED.
+NOTE: The data set PRJT.SORTED has 90 observations and 12 variables.
+NOTE: PROCEDURE SORT used (Total process time):
+      real time           0.00 seconds
+      cpu time            0.01 seconds
+      
+
+122        set PRJT.SORTED nobs=nobs;
+123        if _n_<=.60*nobs then output PRJT.TRAINING;
+124        else output PRJT.VALIDATION;
+125        run;
+
+NOTE: There were 90 observations read from the data set PRJT.SORTED.
+NOTE: The data set PRJT.TRAINING has 54 observations and 12 variables.
+NOTE: The data set PRJT.VALIDATION has 36 observations and 12 variables.
+NOTE: DATA statement used (Total process time):
+      real time           0.01 seconds
+      cpu time            0.01 seconds
+      
+
+126
+127        TITLE 'Step 6 :Stepwise Logistic Regression';
+128
+129        proc logistic data=PRJT.TRAINING outest=PRJT.TRAINING_REG covout;
+130        class DemClusterGroup DemGender DemReg DemTVReg PromClass;
+131        model targetBuy(event='1')=DemAffl DemAge DemClusterGroup DemGender DemReg DemTVReg PromClass PromSpend PromTime
+132                        / selection=stepwise  /*Stepwise selection process*/
+133                          slentry=0.3
+134                          slstay=0.35 details;
+135        run;
+NOTE: The data set PRJT.TRAINING_REG has 5 observations and 8 variables.
+NOTE: PROCEDURE LOGISTIC used (Total process time):
+      real time           0.01 seconds
+      cpu time            0.01 seconds
+      
+
+136
+137
+138

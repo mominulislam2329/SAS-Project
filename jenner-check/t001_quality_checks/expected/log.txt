@@ -1,0 +1,132 @@
+1          /* cap input rows for the captured run */
+2          options obs=100;
+NOTE: Option OBS changed to 100.
+3          /* the author's Windows libname, pointed at the run folder */
+4          libname PRJT '.';
+NOTE: Libref PRJT was successfully assigned as follows:
+      Engine:        PARQUET
+      Physical Name: /tmp/work/r_291183e1acbb46bda67e0ba7686d621b
+5
+6          /* Stand-in for organics.csv (not in the repo): 90 mock rows with the project's variable names */
+7          data PRJT.ORGANICC;
+8            input ID DemAffl DemAge DemClusterGroup $ DemGender $ DemReg $ DemTVReg $ PromClass $ PromSpend PromTime TargetBuy;
+9            DemCluster = 10; TargetAmt = TargetBuy*2;
+10           datalines;
+101        ;
+102        run;
+
+NOTE: The data set PRJT.ORGANICC has 90 observations and 13 variables.
+NOTE: DATA statement used (Total process time):
+      real time           0.00 seconds
+      cpu time            0.00 seconds
+      
+
+103
+104        DATA PRJT.ORGANICS2;
+105        SET PRJT.ORGANICC;
+106        DROP DEMCLUSTER TARGETAMT;
+107        RUN;
+
+NOTE: There were 90 observations read from the data set PRJT.ORGANICC.
+NOTE: The data set PRJT.ORGANICS2 has 90 observations and 11 variables.
+NOTE: DATA statement used (Total process time):
+      real time           0.00 seconds
+      cpu time            0.00 seconds
+      
+
+108
+109        /*First Ten Observations*/
+110        PROC PRINT DATA = PRJT.ORGANICS2(OBS = 10);
+111        RUN;
+
+NOTE: There were 10 observations read from the data set PRJT.ORGANICS2.
+NOTE: PROCEDURE PRINT used (Total process time):
+      real time           0.00 seconds
+      cpu time            0.00 seconds
+      
+
+112
+113        /*Histogram for the continous variables*/
+114
+115        TITLE 'STEP 2: Histogram for the continous variables';
+116
+117        proc univariate data=PRJT.ORGANICS2 noprint;
+118           histogram DemAffl;
+119           title2 'Histogram for Affluence grade on a scale from 1 to 30';
+120        run;
+NOTE: PROCEDURE UNIVARIATE used (Total process time):
+      real time           0.11 seconds
+      cpu time            0.09 seconds
+      
+
+121
+122        proc univariate data=PRJT.ORGANICS2 noprint;
+123           histogram DemAge;
+124           title 'Histogram for Age';
+125        run;
+NOTE: PROCEDURE UNIVARIATE used (Total process time):
+      real time           0.06 seconds
+      cpu time            0.06 seconds
+      
+
+126
+127        proc univariate data=PRJT.ORGANICS2 noprint;
+128           histogram PromSpend;
+129           title 'Histogram for Total amount spent';
+130        run;
+NOTE: PROCEDURE UNIVARIATE used (Total process time):
+      real time           0.06 seconds
+      cpu time            0.06 seconds
+      
+
+131
+132        proc univariate data=PRJT.ORGANICS2 noprint;
+133           histogram PromTime;
+134           title 'Histogram for Time as a member';
+135        run;
+NOTE: PROCEDURE UNIVARIATE used (Total process time):
+      real time           0.06 seconds
+      cpu time            0.06 seconds
+      
+
+136
+137        /*Table Featuring Number of Mssing values, Max, Min and Standard Deviation*/
+138        proc means data = PRJT.ORGANICS2 nmiss N min max mean std;
+139        var DemAffl DemAge PromSpend PromTime;
+140        title 'Table Featuring Number of Mssing values, Max, Min and Standard Deviation';
+141        run;
+NOTE: PROCEDURE MEANS used (Total process time):
+      real time           0.00 seconds
+      cpu time            0.00 seconds
+      
+
+142
+143        /*The sas code for checking the extreme and missing values*/
+144
+145        ODS SELECT EXTREMEVALUES;
+146        ODS select MissingValues;
+147
+148
+149        PROC UNIVARIATE Data=PRJT.ORGANICS2 NEXTRVAL=10;
+150        VAR DemAffl DemAge PromSpend PromTime;
+151        title 'Extreme and Missing values for Continuous Variables';
+152        RUN;
+NOTE: PROCEDURE UNIVARIATE used (Total process time):
+      real time           0.00 seconds
+      cpu time            0.00 seconds
+      
+
+153
+154        /*Categorical Variable Analysis*/
+155
+156        PROC freq Data=PRJT.ORGANICS2;
+157        table DemClusterGroup DemGender DemReg DemTVReg PromClass;
+158        title 'Categorical Variable Analysis';
+159        RUN;
+NOTE: PROCEDURE FREQ used (Total process time):
+      real time           0.00 seconds
+      cpu time            0.00 seconds
+      
+
+160
+161

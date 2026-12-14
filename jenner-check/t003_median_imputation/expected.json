@@ -1,0 +1,20 @@
+{
+  "_captured_at": "2026-12-14T17:16:49.333659Z",
+  "_captured_run_id": "r_35a4a6f7a44148c78d4bcbb6dfc179a2",
+  "status": "ok",
+  "exit_code": 0,
+  "log_contains": [
+    "NOTE: The data set PRJT.ORGANICC has 90 observations and 13 variables.",
+    "NOTE: The data set PRJT.ORGANICS2 has 90 observations and 11 variables.",
+    "NOTE: PROCEDURE MEANS used (Total process time):",
+    "NOTE: The data set PRJT.IMPUTED has 90 observations and 11 variables."
+  ],
+  "log_does_not_contain": [
+    "ERROR:",
+    "[JENNER-ERROR"
+  ],
+  "diagnostics": {
+    "parse_warnings": [],
+    "runtime_warnings": []
+  }
+}

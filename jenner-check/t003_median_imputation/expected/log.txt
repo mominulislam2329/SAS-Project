@@ -1,0 +1,72 @@
+1          /* cap input rows for the captured run */
+2          options obs=100;
+NOTE: Option OBS changed to 100.
+3          /* the author's Windows libname, pointed at the run folder */
+4          libname PRJT '.';
+NOTE: Libref PRJT was successfully assigned as follows:
+      Engine:        PARQUET
+      Physical Name: /tmp/work/r_35a4a6f7a44148c78d4bcbb6dfc179a2
+5
+6          /* Stand-in for organics.csv (not in the repo): 90 mock rows with the project's variable names */
+7          data PRJT.ORGANICC;
+8            input ID DemAffl DemAge DemClusterGroup $ DemGender $ DemReg $ DemTVReg $ PromClass $ PromSpend PromTime TargetBuy;
+9            DemCluster = 10; TargetAmt = TargetBuy*2;
+10           datalines;
+101        ;
+102        run;
+
+NOTE: The data set PRJT.ORGANICC has 90 observations and 13 variables.
+NOTE: DATA statement used (Total process time):
+      real time           0.00 seconds
+      cpu time            0.00 seconds
+      
+
+103
+104        DATA PRJT.ORGANICS2;
+105        SET PRJT.ORGANICC;
+106        DROP DEMCLUSTER TARGETAMT;
+107        RUN;
+
+NOTE: There were 90 observations read from the data set PRJT.ORGANICC.
+NOTE: The data set PRJT.ORGANICS2 has 90 observations and 11 variables.
+NOTE: DATA statement used (Total process time):
+      real time           0.01 seconds
+      cpu time            0.01 seconds
+      
+
+108
+109        TITLE 'Missing Value Imputation';
+110
+111        /* Count missing values for numeric variables */
+112        proc means data=PRJT.ORGANICS2 nolabels N NMISS;
+113        var DemAffl DemAge PromSpend PromTime;
+114        run;
+NOTE: PROCEDURE MEANS used (Total process time):
+      real time           0.00 seconds
+      cpu time            0.00 seconds
+      
+
+115
+116
+117        /* Median imputation: Used PROC STDIZE to replace missing values with median */
+118
+119        proc stdize data= PRJT.ORGANICS2 out= PRJT.IMPUTED method= median reponly;
+120        var DemAffl DemAge PromTime ;
+121        run;
+NOTE: The data set PRJT.IMPUTED has 90 observations and 11 variables.
+NOTE: PROCEDURE STDIZE used (Total process time):
+      real time           0.00 seconds
+      cpu time            0.00 seconds
+      
+
+122
+123        proc print data=PRJT.IMPUTED(obs = 20);  /*First 20 Observations with imputed missing values */
+124        run;
+
+NOTE: There were 20 observations read from the data set PRJT.IMPUTED.
+NOTE: PROCEDURE PRINT used (Total process time):
+      real time           0.00 seconds
+      cpu time            0.00 seconds
+      
+
+125

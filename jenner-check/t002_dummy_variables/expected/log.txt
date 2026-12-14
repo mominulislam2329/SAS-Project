@@ -1,0 +1,81 @@
+1          /* cap input rows for the captured run */
+2          options obs=100;
+NOTE: Option OBS changed to 100.
+3          /* the author's Windows libname, pointed at the run folder */
+4          libname PRJT '.';
+NOTE: Libref PRJT was successfully assigned as follows:
+      Engine:        PARQUET
+      Physical Name: /tmp/work/r_ca4efd73791443bd9fb1200110e6ca48
+5
+6          /* Stand-in for organics.csv (not in the repo): 90 mock rows with the project's variable names */
+7          data PRJT.ORGANICC;
+8            input ID DemAffl DemAge DemClusterGroup $ DemGender $ DemReg $ DemTVReg $ PromClass $ PromSpend PromTime TargetBuy;
+9            DemCluster = 10; TargetAmt = TargetBuy*2;
+10           datalines;
+101        ;
+102        run;
+
+NOTE: The data set PRJT.ORGANICC has 90 observations and 13 variables.
+NOTE: DATA statement used (Total process time):
+      real time           0.00 seconds
+      cpu time            0.00 seconds
+      
+
+103
+104        DATA PRJT.ORGANICS2;
+105        SET PRJT.ORGANICC;
+106        DROP DEMCLUSTER TARGETAMT;
+107        RUN;
+
+NOTE: There were 90 observations read from the data set PRJT.ORGANICC.
+NOTE: The data set PRJT.ORGANICS2 has 90 observations and 11 variables.
+NOTE: DATA statement used (Total process time):
+      real time           0.01 seconds
+      cpu time            0.01 seconds
+      
+
+108
+109        TITLE 'STEP 3: CREATING DUMMY VARIABLES';
+110
+111        /* define a macro to create dummy variables */
+112        %macro DummyVars(DSIn,    /* the name of the input data set */
+113                         VarList, /* the names of the categorical variables */
+114                         DSOut);  /* the name of the output data set */
+115           /* 1. add a fake response variable */
+116           data AddFakeY / view=AddFakeY;
+117              set &DSIn;
+118              _Y = 0;      /* add a fake response variable */
+119           run;
+120           /* 2. Create the design matrix. Include the original variables, if desired */
+121           proc glmselect data=AddFakeY NOPRINT outdesign(addinputvars)=&DSOut(drop=_Y);
+122              class      &VarList;
+123              model _Y = &VarList /  noint selection=none;
+124           run;
+125        %mend;
+126
+127        %DummyVars(PRJT.ORGANICS2, PROMCLASS, PROMCLASSDUMMY);
+NOTE: DATA step view saved: AddFakeY
+NOTE: DATA statement used (Total process time):
+      real time           0.00 seconds
+      cpu time            0.00 seconds
+      
+
+NOTE: Executing DATA step view: AddFakeY
+
+NOTE: There were 90 observations read from the data set PRJT.ORGANICS2.
+NOTE: PROCEDURE GLMSELECT used (Total process time):
+      real time           0.02 seconds
+      cpu time            0.02 seconds
+      
+
+128
+129        PROC FREQ DATA=PROMCLASSDUMMY;
+130        TABLES PROMCLASS*PROMCLASS_GOLD*PROMCLASS_PLATINUM*PROMCLASS_SILVER / LIST;
+131        TITLE 'Dummy Variable Creation ';
+132        RUN;
+NOTE: PROCEDURE FREQ used (Total process time):
+      real time           0.00 seconds
+      cpu time            0.00 seconds
+      
+
+133
